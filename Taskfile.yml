@@ -1,0 +1,11 @@
+version: '3'
+
+tasks:
+  build:
+    deps: [cli, gui]
+  cli:
+    cmds:
+      - go build -o dist/fakebr.exe .
+  gui:
+    cmds:
+      - go build -tags gui -ldflags "-H=windowsgui" -o dist/fakebrw.exe .
