@@ -4,6 +4,7 @@ import (
 	"fakebr/internal"
 	"fmt"
 	"os"
+	"strings"
 
 	"github.com/atotto/clipboard"
 	"github.com/spf13/cobra"
@@ -36,14 +37,38 @@ var cpfCmd = cobra.Command{
 	Run: func(cmd *cobra.Command, args []string) {
 		output, _ := cmd.Flags().GetString("output")
 
-		cnpj := internal.GerarCPF()
+		cpf := internal.GerarCPF()
 		switch output {
 		case "clipboard", "cp":
-			if err := clipboard.WriteAll(cnpj); err != nil{
+			if err := clipboard.WriteAll(cpf); err != nil{
 				fmt.Fprintln(os.Stderr, "erro ao copiar:", err)
 			}
 		default:
-			fmt.Println(cnpj)
+			fmt.Println(cpf)
+		}
+	},
+}
+
+var ieCmd = cobra.Command{
+	Use: "ie [uf]",
+	ValidArgs: []string{"sp"},
+	Args: cobra.MatchAll(cobra.ExactArgs(1), cobra.OnlyValidArgs),
+	Run: func(cmd *cobra.Command, args []string) {
+		output, _ := cmd.Flags().GetString("output")
+		uf := ""
+
+		if len(args) == 1{
+			uf = strings.ToUpper(args[0])
+		}
+
+		ie := internal.GerarIE(uf)
+		switch output {
+		case "clipboard", "cp":
+			if err := clipboard.WriteAll(ie); err != nil{
+				fmt.Fprintln(os.Stderr, "erro ao copiar:", err)
+			}
+		default:
+			fmt.Println(ie)
 		}
 	},
 }
@@ -53,6 +78,7 @@ func main() {
 
 	cnpjCmd.Flags().Bool("legacy", false, "Gera CNPJ com modelo antigo")
 	cmd.AddCommand(&cnpjCmd)
+	cmd.AddCommand(&ieCmd)
 	cmd.AddCommand(&cpfCmd)
 
 	cmd.Execute()
