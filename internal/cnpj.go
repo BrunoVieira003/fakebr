@@ -1,7 +1,6 @@
 package internal
 
 import (
-	"math/rand"
 	"strconv"
 	"strings"
 )
@@ -19,10 +18,7 @@ func GerarCNPJ(config CNPJConfig) string {
 }
 
 func gerarCNPJLegado() string {
-	base := []int{}
-	for range 12 {
-		base = append(base, rand.Intn(10))
-	}
+	base := RandomNumerics(12)
 
 	pesos := []int{5, 4, 3, 2, 9, 8, 7, 6, 5, 4, 3, 2}
 	soma := 0
@@ -60,14 +56,7 @@ func gerarCNPJLegado() string {
 }
 
 func gerarCNPJAlfanumerico() string {
-	base := []string{}
-	baseAscii := []rune{}
-	charset := "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789"
-	for range 12 {
-		b := charset[rand.Intn(len(charset))]
-		base = append(base, string(b))
-		baseAscii = append(baseAscii, rune(b)-48)
-	}
+	base, baseAscii := RandomAlphanumerics(12)
 
 	soma := 0
 	pesos := []int{5, 4, 3, 2, 9, 8, 7, 6, 5, 4, 3, 2}

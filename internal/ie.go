@@ -1,7 +1,6 @@
 package internal
 
 import (
-	"math/rand"
 	"strconv"
 	"strings"
 )
@@ -14,10 +13,7 @@ func GerarIE(uf string) string{
 }
 
 func gerarIE_SP() string {
-	base := []int{}
-	for range 8 {
-		base = append(base, rand.Intn(10))
-	}
+	base := RandomNumerics(8)
 
 	pesos := []int{1, 3, 4, 5, 6, 7, 8, 10}
 	soma := 0
@@ -29,9 +25,7 @@ func gerarIE_SP() string {
 	dv1 := (soma % 11) % 10
 	base = append(base, dv1)
 
-	for range 2 {
-		base = append(base, rand.Intn(10))
-	}
+	base = append(base, RandomNumerics(2)...)
 	
 	pesos = []int{3, 2, 10, 9, 8, 7, 6, 5, 4, 3, 2}
 	soma = 0

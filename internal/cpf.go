@@ -1,16 +1,12 @@
 package internal
 
 import (
-	"math/rand"
 	"strconv"
 	"strings"
 )
 
 func GerarCPF() string {
-	base := []int{}
-	for range 9 {
-		base = append(base, rand.Intn(10))
-	}
+	base := RandomNumerics(9)
 
 	pesos := []int{10, 9, 8, 7, 6, 5, 4, 3, 2}
 	soma := 0
