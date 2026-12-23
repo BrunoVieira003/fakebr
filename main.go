@@ -1,6 +1,7 @@
 package main
 
 import (
+	"fakebr/api"
 	"fakebr/internal"
 	"fmt"
 	"os"
@@ -73,6 +74,13 @@ var ieCmd = cobra.Command{
 	},
 }
 
+var apiCmd = cobra.Command{
+	Use: "api",
+	Run: func(cmd *cobra.Command, args []string) {
+		api.RunServer()
+	},
+}
+
 func main() {
 	cmd.PersistentFlags().StringVarP(&output, "output", "o", "", "Changes output mode")
 
@@ -80,6 +88,8 @@ func main() {
 	cmd.AddCommand(&cnpjCmd)
 	cmd.AddCommand(&ieCmd)
 	cmd.AddCommand(&cpfCmd)
+	
+	cmd.AddCommand(&apiCmd)
 
 	cmd.Execute()
 
