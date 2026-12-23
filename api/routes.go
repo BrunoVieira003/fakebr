@@ -86,9 +86,11 @@ func getIE(w http.ResponseWriter, r *http.Request) {
 		http.Error(w, err.Error(), http.StatusBadRequest)
 		return
 	}
-
+	if ieConfig.Uf == "" {
+		ieConfig.Uf = "SP"
+	}
 	ie := internal.GerarIE(ieConfig.Uf)
-	response(w, r, R{"ie": ie})
+	response(w, r, R{"ie": ie, "uf": ieConfig.Uf})
 }
 
 func RunServer() {
