@@ -2,7 +2,9 @@ package api
 
 import (
 	"encoding/json"
+	"errors"
 	"fakebr/internal"
+	"io"
 	"log"
 	"net/http"
 )
@@ -20,7 +22,7 @@ func getCPF(w http.ResponseWriter, r *http.Request){
 func getCNPJ(w http.ResponseWriter, r *http.Request){
 	w.Header().Set("Content-Type", "application/json")
 	var config internal.CNPJConfig
-	if err := json.NewDecoder(r.Body).Decode(&config); err != nil {
+	if err := json.NewDecoder(r.Body).Decode(&config); err != nil && !errors.Is(err, io.EOF) {
 		http.Error(w, err.Error(), http.StatusBadRequest)
         return
 	}
@@ -38,7 +40,7 @@ type ieConfig struct {
 func getIE(w http.ResponseWriter, r *http.Request){
 	w.Header().Set("Content-Type", "application/json")
 	var ieConfig ieConfig
-	if err := json.NewDecoder(r.Body).Decode(&ieConfig); err != nil {
+	if err := json.NewDecoder(r.Body).Decode(&ieConfig); err != nil && !errors.Is(err, io.EOF){
 		http.Error(w, err.Error(), http.StatusBadRequest)
         return
 	}
