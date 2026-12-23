@@ -2,53 +2,93 @@ package api
 
 import (
 	"encoding/json"
+	"encoding/xml"
 	"errors"
 	"fakebr/internal"
 	"io"
 	"log"
 	"net/http"
+	"slices"
 )
 
 type R map[string]any
 
-func getCPF(w http.ResponseWriter, r *http.Request){
-	w.Header().Set("Content-Type", "application/json")
-	cpf := internal.GerarCPF()
-	json.NewEncoder(w).Encode(R{
-		"cpf": cpf,
-	})
+func (r R) MarshalXML(e *xml.Encoder, start xml.StartElement) error {
+	if start.Name.Local == "R" {
+		start.Name.Local = "response"
+	}
+
+	if err := e.EncodeToken(start); err != nil {
+		return err
+	}
+
+	keys := make([]string, 0, len(r))
+	for k := range r {
+		keys = append(keys, k)
+	}
+	slices.Sort(keys)
+
+	for k, v := range r {
+		el := xml.StartElement{Name: xml.Name{Local: k}}
+		if err := e.EncodeElement(v, el); err != nil {
+			return err
+		}
+	}
+
+	return e.EncodeToken(start.End())
 }
 
-func getCNPJ(w http.ResponseWriter, r *http.Request){
-	w.Header().Set("Content-Type", "application/json")
+func response(w http.ResponseWriter, r *http.Request, data R) {
+	format := r.URL.Query().Get("format")
+
+	switch format {
+	case "json", "":
+		w.Header().Set("Content-Type", "application/json")
+		if err := json.NewEncoder(w).Encode(data); err != nil {
+			log.Println(err)
+		}
+	case "xml":
+		w.Header().Set("Content-Type", "application/xml")
+		if err := xml.NewEncoder(w).Encode(data); err != nil {
+			log.Println(err)
+		}
+	default:
+		w.Header().Set("Content-Type", "application/json")
+		if err := json.NewEncoder(w).Encode(data); err != nil {
+			log.Println(err)
+		}
+	}
+}
+
+func getCPF(w http.ResponseWriter, r *http.Request) {
+	cpf := internal.GerarCPF()
+	response(w, r, R{"cpf": cpf})
+}
+
+func getCNPJ(w http.ResponseWriter, r *http.Request) {
 	var config internal.CNPJConfig
 	if err := json.NewDecoder(r.Body).Decode(&config); err != nil && !errors.Is(err, io.EOF) {
 		http.Error(w, err.Error(), http.StatusBadRequest)
-        return
+		return
 	}
 
 	cnpj := internal.GerarCNPJ(config)
-	json.NewEncoder(w).Encode(R{
-		"cnpj": cnpj,
-	})
+	response(w, r, R{"cnpj": cnpj})
 }
 
 type ieConfig struct {
 	Uf string
 }
 
-func getIE(w http.ResponseWriter, r *http.Request){
-	w.Header().Set("Content-Type", "application/json")
+func getIE(w http.ResponseWriter, r *http.Request) {
 	var ieConfig ieConfig
-	if err := json.NewDecoder(r.Body).Decode(&ieConfig); err != nil && !errors.Is(err, io.EOF){
+	if err := json.NewDecoder(r.Body).Decode(&ieConfig); err != nil && !errors.Is(err, io.EOF) {
 		http.Error(w, err.Error(), http.StatusBadRequest)
-        return
+		return
 	}
 
 	ie := internal.GerarIE(ieConfig.Uf)
-	json.NewEncoder(w).Encode(R{
-		"ie": ie,
-	})
+	response(w, r, R{"ie": ie})
 }
 
 func RunServer() {
