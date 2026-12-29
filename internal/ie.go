@@ -5,10 +5,42 @@ import (
 	"strings"
 )
 
-func GerarIE(uf string) string{
-	switch(uf){
-	case "SP": return gerarIE_SP()
-	default: return gerarIE_SP()
+var UFs = []string{
+	"AC",
+	"AL",
+	"AM",
+	"AP",
+	"BA",
+	"CE",
+	"DF",
+	"ES",
+	"GO",
+	"MA",
+	"MG",
+	"MS",
+	"MT",
+	"PA",
+	"PB",
+	"PE",
+	"PI",
+	"PR",
+	"RJ",
+	"RN",
+	"RO",
+	"RR",
+	"RS",
+	"SC",
+	"SE",
+	"SP",
+	"TO",
+}
+
+func GerarIE(uf string) string {
+	switch uf {
+	case "SP":
+		return gerarIE_SP()
+	default:
+		return gerarIE_SP()
 	}
 }
 
@@ -20,13 +52,12 @@ func gerarIE_SP() string {
 	for i, n := range pesos {
 		soma += base[i] * n
 	}
-	
-	
+
 	dv1 := (soma % 11) % 10
 	base = append(base, dv1)
 
 	base = append(base, RandomNumerics(2)...)
-	
+
 	pesos = []int{3, 2, 10, 9, 8, 7, 6, 5, 4, 3, 2}
 	soma = 0
 	for i, n := range pesos {

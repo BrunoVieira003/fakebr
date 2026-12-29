@@ -1,7 +1,9 @@
 package main
 
 import (
+	_ "embed"
 	"fakebr/api"
+	"fakebr/gui"
 	"fakebr/internal"
 	"fmt"
 	"os"
@@ -81,6 +83,13 @@ var apiCmd = cobra.Command{
 	},
 }
 
+var guiCmd = cobra.Command{
+	Use: "gui",
+	Run: func(cmd *cobra.Command, args []string) {
+		gui.StartWindow()
+	},
+}
+
 func main() {
 	cmd.PersistentFlags().StringVarP(&output, "output", "o", "", "Changes output mode")
 
@@ -90,6 +99,7 @@ func main() {
 	cmd.AddCommand(&cpfCmd)
 	
 	cmd.AddCommand(&apiCmd)
+	cmd.AddCommand(&guiCmd)
 
 	cmd.Execute()
 
