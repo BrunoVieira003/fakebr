@@ -14,6 +14,7 @@ import (
 )
 
 var output string
+var format string
 
 var cmd = &cobra.Command{Use: "fakebr"}
 
@@ -22,8 +23,17 @@ var cnpjCmd = cobra.Command{
 	Run: func(cmd *cobra.Command, args []string) {
 		alpha, _ := cmd.Flags().GetBool("alpha")
 		output, _ := cmd.Flags().GetString("output")
+		format, _ := cmd.Flags().GetString("format")
 
 		cnpj := internal.GerarCNPJ(internal.CNPJConfig{Alpha: alpha})
+
+		switch format {
+		case "json":
+			cnpj = internal.ToJsonFormat("cnpj", cnpj)
+		case "xml":
+			cnpj = internal.ToXmlFormat("cnpj", cnpj)
+		}
+
 		switch output {
 		case "clipboard", "cp":
 			if err := clipboard.WriteAll(cnpj); err != nil {
@@ -39,8 +49,17 @@ var cpfCmd = cobra.Command{
 	Use: "cpf",
 	Run: func(cmd *cobra.Command, args []string) {
 		output, _ := cmd.Flags().GetString("output")
+		format, _ := cmd.Flags().GetString("format")
 
 		cpf := internal.GerarCPF()
+
+		switch format {
+		case "json":
+			cpf = internal.ToJsonFormat("cpf", cpf)
+		case "xml":
+			cpf = internal.ToXmlFormat("cpf", cpf)
+		}
+
 		switch output {
 		case "clipboard", "cp":
 			if err := clipboard.WriteAll(cpf); err != nil {
@@ -59,6 +78,7 @@ var ieCmd = cobra.Command{
 	Args:      cobra.ExactArgs(1),
 	RunE: func(cmd *cobra.Command, args []string) error {
 		output, _ := cmd.Flags().GetString("output")
+		format, _ := cmd.Flags().GetString("format")
 
 		uf := strings.ToUpper(args[0])
 		if !internal.UFSuportada(uf) {
@@ -66,6 +86,13 @@ var ieCmd = cobra.Command{
 		}
 
 		ie := internal.GerarIE(uf)
+		switch format {
+		case "json":
+			ie = internal.ToJsonFormat("ie", ie)
+		case "xml":
+			ie = internal.ToXmlFormat("ie", ie)
+		}
+
 		switch output {
 		case "clipboard", "cp":
 			if err := clipboard.WriteAll(ie); err != nil {
@@ -106,6 +133,7 @@ var guiCmd = cobra.Command{
 
 func main() {
 	cmd.PersistentFlags().StringVarP(&output, "output", "o", "", "Changes output mode")
+	cmd.PersistentFlags().StringVarP(&format, "format", "f", "", "Changes format output")
 
 	cnpjCmd.Flags().Bool("alpha", false, "Gera CNPJ no modelo alfanumérico")
 	cmd.AddCommand(&cnpjCmd)
