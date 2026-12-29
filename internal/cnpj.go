@@ -6,18 +6,18 @@ import (
 )
 
 type CNPJConfig struct {
-	Legacy bool
+	Alpha bool
 }
 
 func GerarCNPJ(config CNPJConfig) string {
-	if config.Legacy {
-		return gerarCNPJLegado()
+	if config.Alpha {
+		return gerarCNPJAlfanumerico()
 	}
-
-	return gerarCNPJAlfanumerico()
+	
+	return gerarCNPJNumerico()
 }
 
-func gerarCNPJLegado() string {
+func gerarCNPJNumerico() string {
 	base := RandomNumerics(12)
 
 	pesos := []int{5, 4, 3, 2, 9, 8, 7, 6, 5, 4, 3, 2}

@@ -13,8 +13,6 @@ import (
 type app struct {
 }
 
-
-
 func cnpjField(signal *ui.Signal[string], legacySignal *ui.Signal[bool]) ui.Element {
 	return ui.Column().
 		Style(s.Gap(8)).
@@ -23,11 +21,11 @@ func cnpjField(signal *ui.Signal[string], legacySignal *ui.Signal[bool]) ui.Elem
 				ui.Text(signal).Selectable().Style(ResultField()...)
 				CopyButton(signal)
 				ui.Button("Gerar").OnClick(func() {
-					signal.Set(internal.GerarCNPJ(internal.CNPJConfig{Legacy: legacySignal.Peek()}))
+					signal.Set(internal.GerarCNPJ(internal.CNPJConfig{Alpha: legacySignal.Peek()}))
 				})
 			})
 
-			ui.Switch(legacySignal, "Legado")
+			ui.Switch(legacySignal, "Alfanumérico")
 		})
 }
 
@@ -60,7 +58,7 @@ func ieField(signal *ui.Signal[string], ufSignal *ui.Signal[string]) ui.Element 
 func (a *app) view() {
 	container := ui.Column().Style(s.Gap(4), s.Padding(10))
 	cnpj := ui.NewSignal(internal.GerarCNPJ(internal.CNPJConfig{}))
-	cnpjLegacy := ui.NewSignal(false)
+	cnpjAlpha := ui.NewSignal(false)
 
 	cpf := ui.NewSignal(internal.GerarCPF())
 
@@ -72,7 +70,7 @@ func (a *app) view() {
 		Children(func() {
 			ui.Column().Children(func() {
 				ui.Text("CNPJ").Style(s.Grow(1))
-				cnpjField(cnpj, cnpjLegacy)
+				cnpjField(cnpj, cnpjAlpha)
 			})
 
 			ui.Column().Children(func() {
