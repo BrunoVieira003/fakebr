@@ -9,6 +9,7 @@ import (
 	"log"
 	"net/http"
 	"slices"
+	"strings"
 )
 
 type R map[string]any
@@ -89,8 +90,15 @@ func getIE(w http.ResponseWriter, r *http.Request) {
 	if ieConfig.Uf == "" {
 		ieConfig.Uf = "SP"
 	}
-	ie := internal.GerarIE(ieConfig.Uf)
-	response(w, r, R{"ie": ie, "uf": ieConfig.Uf})
+
+	uf := strings.ToUpper(strings.TrimSpace(ieConfig.Uf))
+	if !internal.UFSuportada(uf) {
+		http.Error(w, "uf invalida: "+ieConfig.Uf, http.StatusBadRequest)
+		return
+	}
+
+	ie := internal.GerarIE(uf)
+	response(w, r, R{"ie": ie, "uf": uf})
 }
 
 func RunServer() {

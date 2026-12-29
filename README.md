@@ -9,7 +9,7 @@ fakebr é um gerador de mock-ups focado em códigos, identificadores e validaç�
 ### Geração
 - CNPJ numérico e alfanumérico
 - CPF
-- IE (Inscrição estadual)
+- IE (Inscrição estadual) para as 27 UFs seguindo os algoritmos de dígito verificador publicados pelo SINTEGRA
 
 ## Uso
 ### CLI
@@ -23,6 +23,16 @@ fakebr.exe cnpj
 # Resultado
 74955162911570
 ```
+```bash
+# Exemplo IE — a UF é obrigatória e aceita maiúsculas ou minúsculas
+fakebr.exe ie mg
+```
+
+```bash
+# Resultado
+4374498100615
+```
+
 Quando utilizando como CLI, você pode mudar o output para gravar o resultado na área de transferência adicionando `--output clipboard` ou `-o cp` ao final do comando
 
 ```bash
@@ -46,6 +56,17 @@ Response
 ```json
 {
   "cpf": "82404779842"
+}
+```
+
+Na rota de IE a UF vai no corpo da requisição. Sem UF, o padrão é `SP`; uma UF desconhecida responde `400`
+```bash
+curl -X POST http://localhost:8080/ie -d '{"uf":"MG"}'
+```
+```json
+{
+  "ie": "4374498100615",
+  "uf": "MG"
 }
 ```
 

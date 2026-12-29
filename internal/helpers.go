@@ -1,6 +1,10 @@
 package internal
 
-import "math/rand"
+import (
+	"math/rand"
+	"strconv"
+	"strings"
+)
 
 func RandomNumerics(digits int) []int {
 	result := []int{}
@@ -24,4 +28,39 @@ func RandomAlphanumerics(digits int) ([]string, []rune) {
 	}
 
 	return stringResult, asciiResult
+}
+
+func RandomNumber(min, max int) int {
+	return min + rand.Intn(max-min+1)
+}
+
+func RandomChoice[T any](options []T) T {
+	return options[rand.Intn(len(options))]
+}
+
+func JuntarDigitos(digitos []int) string {
+	var sb strings.Builder
+	for _, d := range digitos {
+		sb.WriteString(strconv.Itoa(d))
+	}
+
+	return sb.String()
+}
+
+func SepararDigitos(numero string) []int {
+	digitos := make([]int, 0, len(numero))
+	for _, c := range numero {
+		digitos = append(digitos, int(c-'0'))
+	}
+
+	return digitos
+}
+
+func SomaPesos(digitos []int, pesos []int) int {
+	soma := 0
+	for i, p := range pesos {
+		soma += digitos[i] * p
+	}
+
+	return soma
 }

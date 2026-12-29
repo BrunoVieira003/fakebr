@@ -54,14 +54,15 @@ var cpfCmd = cobra.Command{
 
 var ieCmd = cobra.Command{
 	Use:       "ie [uf]",
-	ValidArgs: []string{"sp"},
-	Args:      cobra.MatchAll(cobra.ExactArgs(1), cobra.OnlyValidArgs),
-	Run: func(cmd *cobra.Command, args []string) {
+	Short:     "Gera uma inscricao estadual para a UF informada",
+	ValidArgs: ufsValidas(),
+	Args:      cobra.ExactArgs(1),
+	RunE: func(cmd *cobra.Command, args []string) error {
 		output, _ := cmd.Flags().GetString("output")
-		uf := ""
 
-		if len(args) == 1 {
-			uf = strings.ToUpper(args[0])
+		uf := strings.ToUpper(args[0])
+		if !internal.UFSuportada(uf) {
+			return fmt.Errorf("uf invalida: %q (validas: %s)", args[0], strings.Join(internal.UFs, ", "))
 		}
 
 		ie := internal.GerarIE(uf)
@@ -73,7 +74,20 @@ var ieCmd = cobra.Command{
 		default:
 			fmt.Println(ie)
 		}
+
+		return nil
 	},
+}
+
+// ufsValidas devolve as UFs aceitas pelo comando, em maiusculas e minusculas,
+// para alimentar o autocomplete do cobra.
+func ufsValidas() []string {
+	validas := make([]string, 0, len(internal.UFs)*2)
+	for _, uf := range internal.UFs {
+		validas = append(validas, uf, strings.ToLower(uf))
+	}
+
+	return validas
 }
 
 var apiCmd = cobra.Command{
@@ -101,6 +115,7 @@ func main() {
 	cmd.AddCommand(&apiCmd)
 	cmd.AddCommand(&guiCmd)
 
-	cmd.Execute()
-
+	if err := cmd.Execute(); err != nil {
+		os.Exit(1)
+	}
 }
